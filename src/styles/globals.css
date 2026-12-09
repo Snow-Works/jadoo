@@ -1,0 +1,71 @@
+/* src/styles/globals.css */
+
+:root {
+  /* Brand Colors (Light Mode) */
+  --primary-gold: #f1a501;
+  --primary-coral: #df6951;
+  --navy-dark: #14183e;
+  --navy-light: #181e4b;
+  --text-main: #212832;
+  --text-muted: #5e6282;
+  --text-light: #84829a;
+
+  /* Backgrounds */
+  --bg-main: #ffffff;
+  --bg-beige: #fff1da;
+  --bg-card: #ffffff;
+  --bg-overlay: rgba(255, 255, 255, 0.8);
+
+  /* Borders & Shadows */
+  --border-color: #e0e0eb;
+  --shadow-sm: 0 4px 12px rgba(94, 98, 130, 0.08);
+  --shadow-md: 0 8px 24px rgba(94, 98, 130, 0.12);
+
+  /* Typography */
+  --font-sans: 'Poppins', sans-serif;
+  --font-serif: 'Volkhov', serif;
+}
+
+/* Dark Mode Overrides */
+[data-theme='dark'] {
+  --navy-dark: #e2e8f0;
+  /* Flip dark text to light */
+  --navy-light: #f8fafc;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-light: #64748b;
+
+  --bg-main: #0f172a;
+  /* Deep slate */
+  --bg-beige: #1e293b;
+  --bg-card: #1e293b;
+  --bg-overlay: rgba(15, 23, 42, 0.8);
+
+  --border-color: #334155;
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Base Resets */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
