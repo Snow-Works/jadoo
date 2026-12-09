@@ -29,5 +29,8 @@
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
     "typescript": "^5"
+  },
+    "lint-staged": {
+    "*.{js,jsx,ts,tsx,css,md}": "prettier --write"
   }
 }
