@@ -1,0 +1,218 @@
+.tripSection {
+  padding: 8rem 5%;
+  display: flex;
+  justify-content: center;
+  background-color: var(--bg-main);
+}
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+}
+
+/* Left Side */
+.subtitle {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  color: var(--navy-dark);
+  line-height: 1.2;
+  margin-bottom: 3rem;
+}
+
+.stepsList {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.stepItem {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.stepIcon {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.stepIcon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stepTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.stepDesc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Right Side */
+.rightColumn {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.mainCard {
+  background: var(--bg-card);
+  border-radius: 30px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 370px;
+  position: relative;
+}
+
+.imageWrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.cardTitle {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--navy-dark);
+  margin-bottom: 0.3rem;
+}
+
+.cardDate {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.cardIcons {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cardIcons img {
+  width: 35px;
+  height: 35px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.cardIcons img:hover {
+  transform: scale(1.1);
+}
+
+.goingRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.goingLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.heartIcon {
+  width: 24px;
+  cursor: pointer;
+}
+
+/* The Floating Mini Card */
+.miniCard {
+  position: absolute;
+  bottom: -30px;
+  right: -40px;
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 1rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  z-index: 10;
+}
+
+.miniText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.miniSub {
+  font-size: 0.75rem;
+  color: var(--text-light);
+}
+
+.miniTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy-dark);
+}
+
+.progressBar {
+  width: 100px;
+  height: 5px;
+  background: var(--border-color);
+  border-radius: 5px;
+  margin: 0.3rem 0;
+  overflow: hidden;
+}
+
+.progressFill {
+  width: 40%;
+  height: 100%;
+  background: #8a79df;
+  border-radius: 5px;
+}
+
+.purpleText {
+  color: #8a79df;
+  font-weight: 600;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .container {
+    grid-template-columns: 1fr;
+    gap: 6rem;
+    /* Extra gap for the floating card */
+  }
+
+  .title {
+    font-size: 2.5rem;
+  }
+
+  .rightColumn {
+    justify-content: center;
+  }
+
+  .miniCard {
+    right: -10px;
+    bottom: -40px;
+  }
+}
