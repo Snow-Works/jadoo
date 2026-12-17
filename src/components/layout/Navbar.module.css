@@ -2,12 +2,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 2rem 5%;
+  padding: 1.4rem 5%;
   width: 100%;
-  position: absolute;
   top: 0;
   left: 0;
   z-index: 100;
+}
+
+/* On the landing page the navbar sits over the hero */
+.navTransparent {
+  position: absolute;
+  background: transparent;
+}
+
+/* On inner pages it is sticky with a solid background */
+.navSolid {
+  position: sticky;
+  background: var(--bg-main);
+  box-shadow: var(--shadow-sm);
 }
 
 .logo img {
@@ -17,51 +29,129 @@
 
 .navLinks {
   display: flex;
-  gap: 3rem;
+  gap: 2.6rem;
   list-style: none;
   font-weight: 500;
   color: var(--text-main);
+  font-size: 0.98rem;
 }
 
-.navLinks li {
-  cursor: pointer;
-  transition: color 0.3s ease;
+.navLinks li a {
+  transition: color 0.25s ease;
 }
 
-.navLinks li:hover {
+.navLinks li a:hover {
   color: var(--primary-gold);
 }
 
 .navActions {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .themeToggle {
   background: none;
   border: none;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 8px;
+  transition: background 0.2s ease;
 }
 
-.loginBtn {
+.themeToggle:hover {
+  background: var(--bg-beige);
+}
+
+.signBtn {
   border: 1px dashed var(--text-main);
-  padding: 0.5rem 1rem;
-  border-radius: 5px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 6px;
   font-weight: 500;
+  font-size: 0.95rem;
   transition: all 0.3s ease;
 }
 
-.loginBtn:hover {
+.signBtn:hover {
   background: var(--primary-gold);
-  color: white;
   border-color: var(--primary-gold);
+  color: #fff;
 }
 
-@media (max-width: 768px) {
+/* HAMBURGER */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hamTop,
+.hamMid,
+.hamBot,
+.hamTopOpen,
+.hamMidOpen,
+.hamBotOpen {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: var(--text-main);
+  border-radius: 2px;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.hamTopOpen {
+  transform: translateY(7px) rotate(45deg);
+}
+.hamMidOpen {
+  opacity: 0;
+}
+.hamBotOpen {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* MOBILE DRAWER */
+.mobileMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 5% 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mobileLink {
+  padding: 0.9rem 0.2rem;
+  font-weight: 500;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mobileLink:last-child {
+  border-bottom: none;
+}
+
+@media (max-width: 900px) {
   .navLinks {
     display: none;
-    /* We will build a mobile menu later */
+  }
+  .signBtn {
+    display: none;
+  }
+  .hamburger {
+    display: flex;
   }
 }
