@@ -304,7 +304,7 @@ export default function FlightsClient() {
 
             {!loading && !error && filtered.length > 0 && (
               /* AnimatePresence + `layout` = Framer Motion animates the reflow
-                               smoothly when filters add/remove cards from the list. */
+                                             smoothly when filters add/remove cards from the list. */
               <AnimatePresence mode="popLayout">
                 {filtered.map((flight, i) => (
                   <motion.div
