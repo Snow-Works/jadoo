@@ -1,6 +1,6 @@
 export interface Airport {
   code: string;
-  city: CodecState;
+  city: string;
   country: string;
 }
 
@@ -12,8 +12,8 @@ export interface Flight {
   flightNumber: string;
   fromCode: string;
   toCode: string;
-  departTime: string; // "HH:MM" local
-  arriveTime: string; // "HH:MM" local
+  departTime: string;
+  arriveTime: string;
   durationMinutes: number;
   stops: number;
   price: number;

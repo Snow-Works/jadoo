@@ -1,4 +1,4 @@
-import { Airport, Flight } from '@/types/flight';
+import type { Airport, Flight } from '@/types/flight';
 
 export const airports: Airport[] = [
   { code: 'LOS', city: 'Lagos', country: 'Nigeria' },
@@ -15,7 +15,6 @@ export function getAirport(code: string): Airport | undefined {
   return airports.find((a) => a.code === code.toUpperCase());
 }
 
-// Static schedule so the API is deterministic (no random data on refresh)
 const rawFlights: Omit<Flight, 'id'>[] = [
   // Lagos → London
   {

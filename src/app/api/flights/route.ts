@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   const to = searchParams.get('to')?.toUpperCase() ?? '';
   const cabin = searchParams.get('cabin') ?? 'economy';
 
-  // Simulate network latency so the skeleton loading state is testable
+  // Simulate network latency so the loading skeleton is visible
   await new Promise((resolve) => setTimeout(resolve, 500));
 
   const all = generateFlights();

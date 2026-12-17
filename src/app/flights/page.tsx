@@ -13,7 +13,6 @@ export default function FlightsPage() {
   return (
     <>
       <Navbar />
-      {/* useSearchParams needs a Suspense boundary during build */}
       <Suspense
         fallback={<div style={{ padding: '8rem 5%' }}>Loading flights…</div>}
       >
