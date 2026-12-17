@@ -3,8 +3,6 @@
 import { motion } from 'framer-motion';
 import styles from './Services.module.css';
 
-// We store the data in an array.
-// If you want to add a 5th service later, you just add one object here!
 const services = [
   {
     id: 1,
@@ -35,10 +33,13 @@ const services = [
 export default function Services() {
   return (
     <section className={styles.servicesSection}>
+      {/* Background star pattern */}
+      <div className={styles.starPattern}></div>
+
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-100px' }}
+        viewport={{ once: true }}
         transition={{ duration: 0.6 }}
         className={styles.header}
       >
@@ -52,8 +53,8 @@ export default function Services() {
             key={service.id}
             initial={{ opacity: 0, y: 50 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-50px' }}
-            transition={{ duration: 0.5, delay: index * 0.15 }} // Stagger effect
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: index * 0.15 }}
             className={styles.card}
           >
             <div className={styles.iconWrapper}>

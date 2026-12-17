@@ -1,0 +1,184 @@
+.subscribeSection {
+  padding: 5rem 5%;
+  background: var(--bg-main);
+}
+
+.container {
+  background: #dfd7f9;
+  /* The exact light purple from the screenshot */
+  border-radius: 100px 100px 20px 20px;
+  /* The exact specific border radius */
+  padding: 6rem 2rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* The exact concentric rings */
+.rings {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  bottom: -150px;
+  left: -100px;
+  border: 1px solid rgba(99, 70, 229, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.rings::before,
+.rings::after {
+  content: '';
+  position: absolute;
+  border: 1px solid rgba(99, 70, 229, 0.2);
+  border-radius: 50%;
+}
+
+.rings::before {
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+}
+
+.rings::after {
+  top: 40px;
+  left: 40px;
+  right: 40px;
+  bottom: 40px;
+}
+
+/* Top right rings */
+.container::before {
+  content: '';
+  position: absolute;
+  width: 250px;
+  height: 250px;
+  top: -100px;
+  right: -50px;
+  border: 1px solid rgba(99, 70, 229, 0.2);
+  border-radius: 50%;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--navy-dark);
+  text-align: center;
+  max-width: 800px;
+  margin-bottom: 3rem;
+  position: relative;
+  z-index: 2;
+}
+
+.form {
+  display: flex;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 700px;
+  position: relative;
+  z-index: 2;
+}
+
+.inputGroup {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.8);
+  /* Glassmorphism */
+  backdrop-filter: blur(10px);
+  padding: 0 1.5rem;
+  border-radius: 12px;
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.mailIcon {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  margin-right: 1rem;
+}
+
+.inputGroup input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 1.2rem 0;
+  font-size: 1rem;
+  outline: none;
+  color: var(--navy-dark);
+}
+
+.submitBtn {
+  background: linear-gradient(135deg, #ff946d, #ff7d68);
+  color: white;
+  border: none;
+  padding: 0 2.5rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.telegramIcon {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(135deg, #747def, #5e3be1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.telegramIcon img {
+  width: 24px;
+}
+
+/* Decorative Rings */
+.rings {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background-image: radial-gradient(
+    circle,
+    transparent 40%,
+    rgba(99, 70, 229, 0.1) 41%,
+    transparent 42%
+  );
+  background-size: 100px 100px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .form {
+    flex-direction: column;
+  }
+
+  .submitBtn {
+    padding: 1.2rem;
+  }
+
+  .container {
+    padding: 4rem 1.5rem;
+  }
+
+  .title {
+    font-size: 1.5rem;
+  }
+
+  .telegramIcon {
+    top: 1rem;
+    right: 1rem;
+  }
+}

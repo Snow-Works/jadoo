@@ -1,0 +1,366 @@
+.authWrapper {
+  display: flex;
+  min-height: 100vh;
+  background: #ffffff; /* Left side is white */
+}
+
+/* LEFT PANEL - Visuals */
+.leftPanel {
+  flex: 1.2;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.brandLink {
+  position: relative;
+  z-index: 10;
+}
+
+.logo {
+  height: 3rem;
+}
+
+.visualContent {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  z-index: 2;
+}
+
+/* The plane animation */
+.floatingPlane {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 120px;
+  z-index: 3;
+}
+
+.visualText {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  z-index: 4;
+  max-width: 400px;
+}
+
+.visualText h2 {
+  font-family: var(--font-serif);
+  font-size: 3.5rem;
+  color: var(--primary-gold); /* Matches the yellow text in your screenshot */
+  margin-bottom: 1rem;
+}
+
+.visualText h2 span {
+  color: var(--navy-dark);
+}
+
+.visualText p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.travelerImageContainer {
+  position: absolute;
+  bottom: 0;
+  right: -50px;
+  width: 90%;
+  height: 80%;
+  z-index: 1;
+}
+
+/* Glass Stats */
+.statCard {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  padding: 1rem 1.5rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  z-index: 5;
+}
+
+.sc1 {
+  bottom: 30%;
+  left: 5%;
+}
+
+.sc2 {
+  bottom: 15%;
+  left: 25%;
+}
+
+.statNum {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--primary-gold);
+}
+
+.statLabel {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* RIGHT PANEL - The Form */
+.rightPanel {
+  flex: 1;
+  background: #f4c531; /* The exact mustard yellow from your screenshot */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  border-top-left-radius: 40px;
+  border-bottom-left-radius: 40px;
+}
+
+.formContainer {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Dashed Tabs */
+.tabsContainer {
+  display: flex;
+  position: relative;
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  padding: 6px;
+  margin-bottom: 2.5rem;
+}
+
+.tab,
+.activeTab {
+  flex: 1;
+  padding: 0.8rem;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--navy-dark);
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  transition: color 0.3s ease;
+}
+
+.activeTab {
+  color: var(--navy-dark);
+}
+
+.tab {
+  color: rgba(20, 24, 62, 0.6);
+}
+
+.tabIndicator {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: calc(50% - 6px);
+  height: calc(100% - 12px);
+  background: #ffffff;
+  border-radius: 8px;
+  z-index: 1;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Form Typography */
+.header {
+  margin-bottom: 2rem;
+}
+
+.header h1 {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  color: #ffffff; /* White text on yellow background */
+  margin-bottom: 0.5rem;
+}
+
+.header p {
+  color: rgba(20, 24, 62, 0.7);
+  font-weight: 500;
+}
+
+.errorBox {
+  background: rgba(231, 76, 60, 0.15);
+  color: #c0392b;
+  padding: 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* Inputs */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.labelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inputGroup label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy-dark);
+}
+
+.forgotLink {
+  font-size: 0.8rem;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.forgotLink:hover {
+  text-decoration: underline;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 0 1rem;
+  height: 52px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+.icon {
+  font-size: 1.1rem;
+  margin-right: 0.8rem;
+  opacity: 0.6;
+}
+
+.inputWrapper input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--navy-dark);
+  outline: none;
+}
+
+.inputWrapper input::placeholder {
+  color: #a0a0a0;
+}
+
+.eyeBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  opacity: 0.6;
+}
+
+.checkboxGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.checkboxGroup input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--navy-dark);
+}
+
+.checkboxGroup label {
+  font-size: 0.85rem;
+  color: var(--navy-dark);
+  font-weight: 500;
+}
+
+.submitBtn {
+  background: linear-gradient(
+    180deg,
+    #c69a16 0%,
+    #b38810 100%
+  ); /* Darker gold gradient */
+  color: white;
+  padding: 1rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+  box-shadow: 0 4px 15px rgba(179, 136, 16, 0.3);
+  transition: transform 0.2s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Divider & Socials */
+.divider {
+  text-align: center;
+  color: rgba(20, 24, 62, 0.6);
+  margin: 1.5rem 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.socialButtons {
+  display: flex;
+  gap: 1rem;
+}
+
+.socialBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 10px;
+  color: var(--navy-dark);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.socialBtn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .leftPanel {
+    display: none; /* Hide the visual side on smaller screens */
+  }
+  .rightPanel {
+    border-radius: 0;
+  }
+}

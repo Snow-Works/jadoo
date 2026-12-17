@@ -64,6 +64,8 @@ export default function TripSection() {
 
         {/* Right Side: Floating Cards */}
         <div className={styles.rightColumn}>
+          <div className={styles.blueBackdrop}></div>
+
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -82,7 +84,7 @@ export default function TripSection() {
 
             <div className={styles.cardContent}>
               <h3 className={styles.cardTitle}>Trip With Snow Works</h3>
-              <p className={styles.cardDate}>14-19 June | By Snow Works</p>
+              <p className={styles.cardDate}>14-19 june | By Snow Works</p>
 
               <div className={styles.cardIcons}>
                 <img src="/images/LEAF.svg" alt="leaf icon" />
@@ -119,13 +121,13 @@ export default function TripSection() {
                 />
               </div>
               <div className={styles.miniText}>
-                <p className={styles.miniSub}>Ongoing</p>
-                <h5 className={styles.miniTitle}>Trip to Nigeria</h5>
+                <p className={styles.miniSub}>On going</p>
+                <h5 className={styles.miniTitle}>trip to Nigeria</h5>
                 <div className={styles.progressBar}>
                   <div className={styles.progressFill}></div>
                 </div>
                 <p className={styles.miniSub}>
-                  <span className={styles.purpleText}>40%</span> completed
+                  <span className={styles.purpleText}>40%</span> Completed
                 </p>
               </div>
             </motion.div>

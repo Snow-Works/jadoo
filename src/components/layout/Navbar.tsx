@@ -53,6 +53,10 @@ export default function Navbar() {
         <Link href="/login" className={styles.loginBtn}>
           Sign up
         </Link>
+
+        <Link href="/login" className={styles.loginBtn}>
+          Sign in
+        </Link>
       </div>
     </motion.nav>
   );

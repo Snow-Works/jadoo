@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import Image from 'next/image'; // Importing Next.js Image component
+import Image from 'next/image';
 import styles from './Destinations.module.css';
 
 const destinations = [
@@ -15,7 +15,7 @@ const destinations = [
   {
     id: 2,
     location: 'London, UK',
-    price: '$4,2k',
+    price: '$5,42k',
     duration: '12 Days Trip',
     image: '/images/Rectangle11 14.png',
   },
@@ -35,7 +35,6 @@ export default function Destinations() {
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.6 }}
         className={styles.header}
       >
         <h6 className={styles.subtitle}>Top Selling</h6>
@@ -49,11 +48,10 @@ export default function Destinations() {
             initial={{ opacity: 0, y: 50 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: index * 0.2 }}
+            transition={{ delay: index * 0.2 }}
             className={styles.card}
           >
             <div className={styles.imageWrapper}>
-              {/* Next.js Image requires width/height or fill. We use fill here to make it responsive */}
               <Image
                 src={dest.image}
                 alt={dest.location}
@@ -61,19 +59,20 @@ export default function Destinations() {
                 style={{ objectFit: 'cover' }}
               />
             </div>
-
             <div className={styles.cardBody}>
               <div className={styles.infoRow}>
-                <span className={styles.location}>{dest.location}</span>
+                <span>{dest.location}</span>
                 <span className={styles.price}>{dest.price}</span>
               </div>
               <div className={styles.duration}>
-                <img src="/images/navigation 1.svg" alt="navigation" />
+                <img src="/images/navigation 1.svg" alt="nav" />
                 <span>{dest.duration}</span>
               </div>
             </div>
           </motion.div>
         ))}
+        {/* Spiral Vector overlay */}
+        <div className={styles.spiralDecor}></div>
       </div>
     </section>
   );

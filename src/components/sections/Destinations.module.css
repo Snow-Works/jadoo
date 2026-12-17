@@ -1,5 +1,5 @@
 .destinationsSection {
-  padding: 5rem 5%;
+  padding: 8rem 5%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -19,51 +19,57 @@
 
 .title {
   font-family: var(--font-serif);
-  font-size: 3rem;
+  font-size: 3.5rem;
   color: var(--navy-dark);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 2.5rem;
   width: 100%;
   max-width: 1200px;
+  position: relative;
 }
 
 .card {
   background: var(--bg-card);
-  border-radius: 24px;
+  border-radius: 30px;
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.03);
   transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.4s ease,
+    box-shadow 0.4s ease;
   cursor: pointer;
 }
 
 .card:hover {
-  transform: translateY(-10px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-15px);
+  box-shadow: 0 30px 50px rgba(0, 0, 0, 0.08);
 }
 
 .imageWrapper {
   position: relative;
   width: 100%;
-  height: 320px; /* Fixed height for uniformity */
+  height: 320px;
+  padding: 1rem; /* To match the inset image look in your screenshot */
+}
+
+.imageWrapper img {
+  border-radius: 20px;
 }
 
 .cardBody {
-  padding: 1.5rem;
+  padding: 1rem 2rem 2rem;
 }
 
 .infoRow {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-  font-weight: 500;
   color: var(--text-muted);
+  font-weight: 500;
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
 }
 
 .price {
@@ -75,10 +81,15 @@
   align-items: center;
   gap: 0.5rem;
   color: var(--text-muted);
-  font-size: 0.95rem;
 }
 
-.duration img {
-  width: 18px;
-  height: 18px;
+.spiralDecor {
+  position: absolute;
+  right: -100px;
+  bottom: -50px;
+  width: 200px;
+  height: 300px;
+  background-image: url("data:image/svg+xml,%3Csvg width='200' height='300' viewBox='0 0 200 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M100,300 C100,200 200,200 150,100 C100,0 0,100 50,200 C100,300 200,200 150,100' stroke='%235e6282' stroke-width='2' fill='none' opacity='0.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  z-index: -1;
 }
