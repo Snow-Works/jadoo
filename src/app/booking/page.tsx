@@ -1,35 +1,27 @@
-import Link from 'next/link';
+// The booking page UI
+import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import Navbar from '@/components/layout/Navbar';
+import BookingWizard from '@/components/booking/BookingWizard';
+
+export const metadata: Metadata = {
+  title: 'Booking | Jadoo Travel',
+  description: 'Complete your flight booking with Jadoo.',
+};
 
 export default function BookingPage() {
   return (
     <>
       <Navbar />
-      <div
-        style={{
-          padding: '9rem 5% 6rem',
-          textAlign: 'center',
-          minHeight: '70vh',
-        }}
+      <Suspense
+        fallback={
+          <div style={{ padding: '9rem 5%', textAlign: 'center' }}>
+            Loading booking…
+          </div>
+        }
       >
-        <h1
-          style={{ fontFamily: 'var(--font-serif)', color: 'var(--navy-dark)' }}
-        >
-          Booking wizard coming in the next commit 🚧
-        </h1>
-        <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>
-          The multi-step flow (passenger details → seats → payment →
-          confirmation) is next.
-        </p>
-        <p style={{ marginTop: '1.5rem' }}>
-          <Link
-            href="/flights"
-            style={{ color: 'var(--primary-coral)', fontWeight: 600 }}
-          >
-            ← Back to flight search
-          </Link>
-        </p>
-      </div>
+        <BookingWizard />
+      </Suspense>
     </>
   );
 }
