@@ -1,12 +1,17 @@
-// The booking page UI
+/** booking route (server component).
+BookingClient uses useSearchParams, which requires a Suspense
+boundary in Next.js App Router. We wrap it here.
+ */
+
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Navbar from '@/components/layout/Navbar';
-import BookingWizard from '@/components/booking/BookingWizard';
+import Footer from '@/components/layout/Footer';
+import BookingClient from '@/components/booking/BookingClient';
 
 export const metadata: Metadata = {
-  title: 'Booking | Jadoo Travel',
-  description: 'Complete your flight booking with Jadoo.',
+  title: 'Book your flight | Jadoo Travel',
+  description: 'Complete your booking in a few quick steps.',
 };
 
 export default function BookingPage() {
@@ -15,13 +20,14 @@ export default function BookingPage() {
       <Navbar />
       <Suspense
         fallback={
-          <div style={{ padding: '9rem 5%', textAlign: 'center' }}>
+          <div style={{ padding: '9rem 5%', minHeight: '60vh' }}>
             Loading booking…
           </div>
         }
       >
-        <BookingWizard />
+        <BookingClient />
       </Suspense>
+      <Footer />
     </>
   );
 }
