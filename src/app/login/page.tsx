@@ -1,59 +1,174 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './login.module.css';
+import { findUserByEmail, saveUser, emailExists } from '@/lib/auth/users';
+import { hashPassword } from '@/lib/auth/hash';
 
+/**
+ * LoginPage — wraps LoginForm in Suspense because LoginForm calls
+ * useSearchParams (required by Next.js App Router).
+ */
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: '2rem' }}>Loading…</div>}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectParam = searchParams.get('redirect') || '/';
+
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fullName, setFullName] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  /** Only allow relative paths — prevents open-redirect attacks. */
+  function safeRedirect(): string {
+    if (redirectParam.startsWith('/') && !redirectParam.startsWith('//')) {
+      return redirectParam;
+    }
+    return '/';
+  }
+
+  function switchTab(toLogin: boolean) {
+    setIsLogin(toLogin);
+    setError('');
+    setPassword('');
+    setConfirmPassword('');
+  }
+
+  /** Login flow: server demo first, then localStorage users. */
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
     try {
+      // 1. Try the server (demo accounts)
       const res = await fetch('/api/auth/login', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
-      const data = await res.json();
-
       if (res.ok) {
-        router.push('/');
-      } else {
-        setError(data.message || 'Login failed');
+        router.push(safeRedirect());
+        return;
       }
-    } catch (err) {
+
+      // 2. Fallback: localStorage users (signup accounts)
+      const stored = findUserByEmail(email);
+      if (stored) {
+        const hash = await hashPassword(password);
+        if (hash === stored.passwordHash) {
+          // Password matches — mint session cookie
+          const sessionRes = await fetch('/api/auth/session', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: stored.email, name: stored.name }),
+          });
+          if (sessionRes.ok) {
+            router.push(safeRedirect());
+            return;
+          }
+        }
+      }
+
+      setError('Invalid email or password');
+    } catch {
       setError('Network error. Please try again.');
     } finally {
       setIsLoading(false);
     }
-  };
+  }
+
+  /** Signup flow: validate → save to localStorage → mint cookie. */
+  async function handleSignup(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+
+    if (!fullName.trim()) {
+      setError('Please enter your full name');
+      return;
+    }
+    if (!email.includes('@')) {
+      setError('Please enter a valid email');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
+    if (emailExists(email)) {
+      setError('An account with this email already exists. Please log in.');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // 1. Persist to localStorage
+      const passwordHash = await hashPassword(password);
+      saveUser({
+        email: email.trim().toLowerCase(),
+        name: fullName.trim(),
+        passwordHash,
+        createdAt: new Date().toISOString(),
+      });
+
+      // 2. Mint session cookie so middleware lets them into protected routes
+      const sessionRes = await fetch('/api/auth/session', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          name: fullName.trim(),
+        }),
+      });
+
+      if (sessionRes.ok) {
+        router.push(safeRedirect());
+        return;
+      }
+
+      setError('Account saved but session failed. Please try logging in.');
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   return (
     <div className={styles.authWrapper}>
-      {/* LEFT PANEL - The visual side */}
+      {/* LEFT PANEL — visuals */}
       <div className={styles.leftPanel}>
         <Link href="/" className={styles.brandLink}>
           <img src="/images/Logo.svg" alt="Jadoo" className={styles.logo} />
         </Link>
 
         <div className={styles.visualContent}>
-          {/* The Flying Plane Animation */}
           <motion.img
             src="/images/plane.svg"
             alt="Plane"
@@ -84,7 +199,6 @@ export default function LoginPage() {
             </p>
           </motion.div>
 
-          {/* The Traveler Image */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -99,7 +213,6 @@ export default function LoginPage() {
             />
           </motion.div>
 
-          {/* Floating Glassmorphic Stats */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
@@ -122,24 +235,24 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* RIGHT PANEL - The Form side */}
+      {/* RIGHT PANEL — form */}
       <div className={styles.rightPanel}>
         <div className={styles.formContainer}>
-          {/* Dashed Tab Switcher */}
           <div className={styles.tabsContainer}>
             <button
+              type="button"
               className={isLogin ? styles.activeTab : styles.tab}
-              onClick={() => setIsLogin(true)}
+              onClick={() => switchTab(true)}
             >
               Log In
             </button>
             <button
+              type="button"
               className={!isLogin ? styles.activeTab : styles.tab}
-              onClick={() => setIsLogin(false)}
+              onClick={() => switchTab(false)}
             >
               Create Account
             </button>
-            {/* The sliding white background */}
             <motion.div
               className={styles.tabIndicator}
               animate={{ x: isLogin ? 0 : '100%' }}
@@ -166,9 +279,64 @@ export default function LoginPage() {
 
               {error && <div className={styles.errorBox}>{error}</div>}
 
-              <form onSubmit={handleSubmit} className={styles.form}>
-                {/* If Sign Up, show Full Name */}
-                {!isLogin && (
+              {isLogin ? (
+                <form onSubmit={handleLogin} className={styles.form}>
+                  <div className={styles.inputGroup}>
+                    <label>Email Address</label>
+                    <div className={styles.inputWrapper}>
+                      <span className={styles.icon}>✉️</span>
+                      <input
+                        type="email"
+                        placeholder="username@gmail.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.inputGroup}>
+                    <div className={styles.labelRow}>
+                      <label>Password</label>
+                      <a href="#" className={styles.forgotLink}>
+                        Forgot password?
+                      </a>
+                    </div>
+                    <div className={styles.inputWrapper}>
+                      <span className={styles.icon}>🔒</span>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className={styles.eyeBtn}
+                        aria-label="Toggle password visibility"
+                      >
+                        {showPassword ? '👁️' : '👁️‍🗨️'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={styles.checkboxGroup}>
+                    <input type="checkbox" id="remember" />
+                    <label htmlFor="remember">Remember me</label>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className={styles.submitBtn}
+                  >
+                    {isLoading ? 'Processing...' : 'Log In'}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleSignup} className={styles.form}>
                   <div className={styles.inputGroup}>
                     <label>Full Name</label>
                     <div className={styles.inputWrapper}>
@@ -176,109 +344,114 @@ export default function LoginPage() {
                       <input
                         type="text"
                         placeholder="Enter Full Name"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
                         required
                       />
                     </div>
                   </div>
-                )}
 
-                <div className={styles.inputGroup}>
-                  <label>Email Address</label>
-                  <div className={styles.inputWrapper}>
-                    <span className={styles.icon}>✉️</span>
-                    <input
-                      type="email"
-                      placeholder="username@gmail.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                    />
+                  <div className={styles.inputGroup}>
+                    <label>Email Address</label>
+                    <div className={styles.inputWrapper}>
+                      <span className={styles.icon}>✉️</span>
+                      <input
+                        type="email"
+                        placeholder="username@email.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className={styles.inputGroup}>
-                  <div className={styles.labelRow}>
+                  <div className={styles.inputGroup}>
                     <label>Password</label>
-                    {isLogin && (
-                      <a href="#" className={styles.forgotLink}>
-                        Forgot password?
-                      </a>
-                    )}
+                    <div className={styles.inputWrapper}>
+                      <span className={styles.icon}>🔒</span>
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Minimum 8 characters"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        minLength={8}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className={styles.eyeBtn}
+                        aria-label="Toggle password visibility"
+                      >
+                        {showPassword ? '👁️' : '👁️‍🗨️'}
+                      </button>
+                    </div>
                   </div>
-                  <div className={styles.inputWrapper}>
-                    <span className={styles.icon}>🔒</span>
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder={
-                        isLogin
-                          ? 'Enter your password'
-                          : 'Minimum. 8 characters'
-                      }
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className={styles.eyeBtn}
-                    >
-                      {showPassword ? '👁️' : '👁️‍🗨️'}
-                    </button>
-                  </div>
-                </div>
 
-                {!isLogin && (
                   <div className={styles.inputGroup}>
                     <label>Confirm Password</label>
                     <div className={styles.inputWrapper}>
                       <span className={styles.icon}>🔒</span>
                       <input
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         placeholder="Confirm password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
                         required
+                        minLength={8}
                       />
                     </div>
                   </div>
-                )}
 
-                <div className={styles.checkboxGroup}>
-                  <input type="checkbox" id="terms" required={!isLogin} />
-                  <label htmlFor="terms">
-                    {isLogin
-                      ? 'Remember me'
-                      : 'I agree to the Terms and Privacy Policy'}
-                  </label>
-                </div>
+                  <div className={styles.checkboxGroup}>
+                    <input type="checkbox" id="terms" required />
+                    <label htmlFor="terms">
+                      I agree to the Terms and Privacy Policy
+                    </label>
+                  </div>
 
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className={styles.submitBtn}
+                  <button
+                    type="submit"
+                    disabled={isLoading}
+                    className={styles.submitBtn}
+                  >
+                    {isLoading ? 'Creating account...' : 'Create Account'}
+                  </button>
+                </form>
+              )}
+
+              {isLogin && (
+                <div
+                  style={{
+                    marginTop: '1.2rem',
+                    padding: '0.8rem 1rem',
+                    background: 'rgba(255, 255, 255, 0.4)',
+                    border: '1px dashed rgba(20, 24, 62, 0.3)',
+                    borderRadius: '10px',
+                    fontSize: '0.82rem',
+                    color: 'var(--navy-dark)',
+                    textAlign: 'center',
+                  }}
                 >
-                  {isLoading
-                    ? 'Processing...'
-                    : isLogin
-                      ? 'Log In'
-                      : 'Create Account'}
-                </button>
-              </form>
+                  <strong>Demo:</strong> test@jadoo.com / password123
+                </div>
+              )}
 
               <div className={styles.divider}>or continue with</div>
               <div className={styles.socialButtons}>
-                <button className={styles.socialBtn}>
+                <button className={styles.socialBtn} type="button">
                   <img
                     src="https://www.svgrepo.com/show/475656/google-color.svg"
                     alt="Google"
-                    width="20"
+                    width={20}
                   />
                   Google
                 </button>
-                <button className={styles.socialBtn}>
+                <button className={styles.socialBtn} type="button">
                   <img
                     src="https://www.svgrepo.com/show/475647/facebook-color.svg"
                     alt="Facebook"
-                    width="20"
+                    width={20}
                   />
                   Facebook
                 </button>

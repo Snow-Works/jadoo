@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './Navbar.module.css';
@@ -12,21 +12,46 @@ const links = [
   { label: 'Services', href: '/#services' },
   { label: 'Flights', href: '/flights' },
   { label: 'Bookings', href: '/dashboard' },
-  { label: 'Login', href: '/login' },
 ];
+
+interface User {
+  email: string;
+  name: string;
+}
 
 export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => setMounted(true), []);
 
-  // Close the drawer whenever the route changes
+  // Close drawer on route change
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  // Check auth state on every page navigation.
+  // /api/auth/me returns 200 with user or 401 — we treat 401 as logged out.
+  useEffect(() => {
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setUser(data?.user ?? null))
+      .catch(() => setUser(null));
+  }, [pathname]);
+
+  async function handleLogout() {
+    await fetch('/api/auth/session', {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    setUser(null);
+    setMenuOpen(false);
+    router.push('/');
+  }
 
   if (!mounted) return null;
 
@@ -37,7 +62,9 @@ export default function Navbar() {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className={`${styles.nav} ${isHome ? styles.navTransparent : styles.navSolid}`}
+      className={`${styles.nav} ${
+        isHome ? styles.navTransparent : styles.navSolid
+      }`}
     >
       <Link href="/" className={styles.logo}>
         <img src="/images/Logo.svg" alt="Jadoo" />
@@ -59,11 +86,22 @@ export default function Navbar() {
         >
           {theme === 'dark' ? '☀️' : '🌙'}
         </button>
-        <Link href="/login" className={styles.signBtn}>
-          Sign up
-        </Link>
 
-        {/* Hamburger — mobile only */}
+        {user ? (
+          <>
+            <span className={styles.userName}>
+              Hi, {user.name.split(' ')[0]}
+            </span>
+            <button onClick={handleLogout} className={styles.signBtn}>
+              Log out
+            </button>
+          </>
+        ) : (
+          <Link href="/login" className={styles.signBtn}>
+            Sign up
+          </Link>
+        )}
+
         <button
           className={styles.hamburger}
           aria-label="Open menu"
@@ -76,7 +114,6 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile drawer — absolute below the nav */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -96,6 +133,27 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
+            {user ? (
+              <button
+                onClick={handleLogout}
+                className={styles.mobileLink}
+                style={{
+                  textAlign: 'left',
+                  background: 'none',
+                  border: 'none',
+                }}
+              >
+                Log out ({user.name})
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className={styles.mobileLink}
+                onClick={() => setMenuOpen(false)}
+              >
+                Sign up / Log in
+              </Link>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

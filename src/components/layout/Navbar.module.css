@@ -119,6 +119,13 @@
   transform: translateY(-7px) rotate(-45deg);
 }
 
+.userName {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 /* MOBILE DRAWER */
 .mobileMenu {
   position: absolute;
