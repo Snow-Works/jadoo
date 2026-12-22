@@ -1,10 +1,11 @@
 'use client';
 
-/** BookingClient User Interface 
+/** BookingClient — Phase 5C.
 
 Step 1: flight summary (5A)
-Step 2: passenger details (5B — this file)
-Step 3: placeholder for seat selection (5C will replace it)
+Step 2: passenger details (5B)
+Step 3: seat selection (5C — this phase)
+Step 4: placeholder for payment (5D will replace)
  */
 
 import { useEffect, useState } from 'react';
@@ -14,6 +15,7 @@ import styles from './BookingClient.module.css';
 import StepIndicator from './StepIndicator';
 import StepSummary from './steps/StepSummary';
 import StepPassengers from './steps/StepPassengers';
+import StepSeats from './steps/StepSeats';
 import type { Flight } from '@/types/flight';
 import type { Passenger } from '@/types/booking';
 
@@ -47,11 +49,11 @@ export default function BookingClient() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Wizard state
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
   const [passengers, setPassengers] = useState<Passenger[]>(() =>
     Array.from({ length: passengerCount }, emptyPassenger)
   );
+  const [seats, setSeats] = useState<string[]>([]);
 
   useEffect(() => {
     if (!flightId) {
@@ -136,17 +138,35 @@ export default function BookingClient() {
             )}
 
             {step === 3 && (
+              <StepSeats
+                flightId={flight.id}
+                cabinClass={flight.cabinClass}
+                seatsLeft={flight.seatsLeft}
+                passengerCount={passengerCount}
+                initialSeats={seats}
+                onContinue={(s) => {
+                  setSeats(s);
+                  setStep(4);
+                }}
+                onBack={() => setStep(2)}
+              />
+            )}
+
+            {step === 4 && (
               <div className={styles.placeholder}>
-                <h2>Seats step coming next</h2>
+                <h2>Payment step coming next</h2>
                 <p>
-                  Passenger data saved:{' '}
+                  Seats saved: <strong>{seats.join(', ')}</strong>
+                </p>
+                <p>
+                  Passengers:{' '}
                   <strong>
                     {passengers.map((p) => p.firstName).join(', ') || '(none)'}
                   </strong>
                 </p>
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
+                  onClick={() => setStep(3)}
                   style={{
                     marginTop: '1.2rem',
                     padding: '0.7rem 1.4rem',
@@ -157,7 +177,7 @@ export default function BookingClient() {
                     fontFamily: 'inherit',
                   }}
                 >
-                  Back to passengers
+                  ← Back to seats
                 </button>
               </div>
             )}
