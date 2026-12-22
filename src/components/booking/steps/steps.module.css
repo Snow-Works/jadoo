@@ -469,3 +469,49 @@
     flex-direction: column;
   }
 }
+
+/* -------- Phase 5B — Passenger blocks -------- */
+
+.passengerBlock {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.2rem;
+}
+
+.passengerHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+}
+
+.passengerHeader h3 {
+  font-size: 1rem;
+  color: var(--navy-dark);
+  font-weight: 600;
+  margin: 0;
+}
+
+.passengerBadge {
+  background: var(--primary-gold);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.passengerGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .passengerGrid {
+    grid-template-columns: 1fr;
+  }
+}
