@@ -113,7 +113,7 @@ export default function StepSummary({
 
       <div className={styles.stepActions}>
         <button className={styles.primaryBtn} onClick={onContinue}>
-          Continue to passengers →
+          Continue to passengers
         </button>
       </div>
     </div>

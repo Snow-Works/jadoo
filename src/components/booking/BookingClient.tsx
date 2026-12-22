@@ -1,13 +1,10 @@
 'use client';
 
-/**
- * BookingClient — Phase 5A (Step 1: flight summary only).
- *
- * Phase 5B will add Step 2 (passengers), 5C adds seats, 5D adds
- * payment + POST /api/bookings, 5E adds confirmation.
- *
- * Keeping this file scoped to Phase 5A means we only import
- * what we've actually built. No missing-module errors.
+/** BookingClient User Interface 
+
+Step 1: flight summary (5A)
+Step 2: passenger details (5B — this file)
+Step 3: placeholder for seat selection (5C will replace it)
  */
 
 import { useEffect, useState } from 'react';
@@ -16,11 +13,23 @@ import { motion, AnimatePresence } from 'framer-motion';
 import styles from './BookingClient.module.css';
 import StepIndicator from './StepIndicator';
 import StepSummary from './steps/StepSummary';
+import StepPassengers from './steps/StepPassengers';
 import type { Flight } from '@/types/flight';
+import type { Passenger } from '@/types/booking';
 
-/** Must match the constants in /api/bookings (Phase 5D) */
 const TAX_RATE = 0.075;
 const SERVICE_FEE = 25;
+
+function emptyPassenger(): Passenger {
+  return {
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    passport: '',
+    dateOfBirth: '',
+  };
+}
 
 export default function BookingClient() {
   const searchParams = useSearchParams();
@@ -38,8 +47,11 @@ export default function BookingClient() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Phase 5A: only step 1 exists. 5B will switch this to useState<WizardStep>.
-  const [step] = useState<1 | 2 | 3 | 4 | 5>(1);
+  // Wizard state
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [passengers, setPassengers] = useState<Passenger[]>(() =>
+    Array.from({ length: passengerCount }, emptyPassenger)
+  );
 
   useEffect(() => {
     if (!flightId) {
@@ -58,7 +70,6 @@ export default function BookingClient() {
       .finally(() => setLoading(false));
   }, [flightId]);
 
-  // Price is recalculated on the server (Phase 5D) — this is display only
   const subtotal = flight ? flight.price * passengerCount : 0;
   const tax = Math.round(subtotal * TAX_RATE);
   const totalPrice = subtotal + tax + SERVICE_FEE;
@@ -100,29 +111,56 @@ export default function BookingClient() {
             transition={{ duration: 0.3 }}
             className={styles.stepCard}
           >
-            {/*
-              Phase 5A: only Step 1 renders here.
-              Phase 5B will add:
-                {step === 2 && <StepPassengers ... />}
-              Phase 5C: {step === 3 && <StepSeats ... />}
-              Phase 5D: {step === 4 && <StepPayment ... />}
-              Phase 5E: {step === 5 && <StepConfirmation ... />}
-            */}
-            <StepSummary
-              flight={flight}
-              passengerCount={passengerCount}
-              date={date}
-              subtotal={subtotal}
-              tax={tax}
-              serviceFee={SERVICE_FEE}
-              total={totalPrice}
-              onContinue={() => {
-                // Placeholder — Phase 5B wires this to setStep(2)
-                console.log(
-                  'Continue clicked — passenger step coming in Phase 5B'
-                );
-              }}
-            />
+            {step === 1 && (
+              <StepSummary
+                flight={flight}
+                passengerCount={passengerCount}
+                date={date}
+                subtotal={subtotal}
+                tax={tax}
+                serviceFee={SERVICE_FEE}
+                total={totalPrice}
+                onContinue={() => setStep(2)}
+              />
+            )}
+
+            {step === 2 && (
+              <StepPassengers
+                initialPassengers={passengers}
+                onContinue={(p) => {
+                  setPassengers(p);
+                  setStep(3);
+                }}
+                onBack={() => setStep(1)}
+              />
+            )}
+
+            {step === 3 && (
+              <div className={styles.placeholder}>
+                <h2>Seats step coming next</h2>
+                <p>
+                  Passenger data saved:{' '}
+                  <strong>
+                    {passengers.map((p) => p.firstName).join(', ') || '(none)'}
+                  </strong>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setStep(2)}
+                  style={{
+                    marginTop: '1.2rem',
+                    padding: '0.7rem 1.4rem',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '10px',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  Back to passengers
+                </button>
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

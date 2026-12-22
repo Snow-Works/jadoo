@@ -178,14 +178,14 @@ export default function StepPassengers({
 
       <div className={styles.stepActions}>
         <button type="button" className={styles.secondaryBtn} onClick={onBack}>
-          ← Back
+          Back
         </button>
         <button
           type="button"
           className={styles.primaryBtn}
           onClick={handleContinue}
         >
-          Continue to seats →
+          Continue to seats
         </button>
       </div>
     </div>
