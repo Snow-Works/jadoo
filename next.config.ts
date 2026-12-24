@@ -1,10 +1,12 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  reactCompiler: true,
+  // Tell Turbopack our project root explicitly.
+  // Fixes the warning about "package-lock.json in /Users/user
+  // because it is outside the current Git repository".
+  turbopack: {
+    root: __dirname,
+  },
 };
 
 export default nextConfig;
