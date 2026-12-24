@@ -1,12 +1,14 @@
 'use client';
 
-/** BookingClient user interface
-  
-Step 1: flight summary (5A)
-Step 2: passenger details (5B)
-Step 3: seat selection (5C)
-Step 4: payment (5D — this phase)
-Step 5: minimal confirmation placeholder (5E replaces with real one)
+/**
+ * BookingClient user interface
+
+All five steps are now complete:
+   1. Flight summary
+   2. Passenger details
+   3. Seat selection
+   4. Payment
+   5. Confirmation (full version)
  */
 
 import { useEffect, useState } from 'react';
@@ -18,6 +20,7 @@ import StepSummary from './steps/StepSummary';
 import StepPassengers from './steps/StepPassengers';
 import StepSeats from './steps/StepSeats';
 import StepPayment from './steps/StepPayment';
+import StepConfirmation from './steps/StepConfirmation';
 import { saveBooking } from '@/lib/storage/bookings';
 import type { Flight } from '@/types/flight';
 import type { Passenger, PaymentMethod, Booking } from '@/types/booking';
@@ -84,7 +87,6 @@ export default function BookingClient() {
   const tax = Math.round(subtotal * TAX_RATE);
   const totalPrice = subtotal + tax + SERVICE_FEE;
 
-  /** Called by StepPayment when the user clicks Pay. */
   async function handlePayment(method: PaymentMethod) {
     if (!flight) return;
     setSubmitting(true);
@@ -111,7 +113,6 @@ export default function BookingClient() {
         return;
       }
 
-      // Persist locally so /dashboard can read it in Phase 5E
       saveBooking(data.booking);
       setBooking(data.booking);
       setStep(5);
@@ -209,36 +210,7 @@ export default function BookingClient() {
               />
             )}
 
-            {step === 5 && booking && (
-              <div className={styles.placeholder}>
-                <h2
-                  style={{
-                    fontFamily: 'var(--font-serif)',
-                    marginBottom: '0.5rem',
-                  }}
-                >
-                  🎉 Booking confirmed
-                </h2>
-                <p style={{ marginBottom: '1rem' }}>
-                  Your reference is{' '}
-                  <strong
-                    style={{
-                      color: 'var(--primary-coral)',
-                      fontSize: '1.3rem',
-                    }}
-                  >
-                    {booking.reference}
-                  </strong>
-                </p>
-                <p style={{ marginBottom: '1.5rem' }}>
-                  Total paid:{' '}
-                  <strong>${booking.totalPrice.toLocaleString()}</strong>
-                </p>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                  Full confirmation page + dashboard coming in Phase 5E.
-                </p>
-              </div>
-            )}
+            {step === 5 && booking && <StepConfirmation booking={booking} />}
           </motion.div>
         </AnimatePresence>
       </div>
