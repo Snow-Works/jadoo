@@ -648,3 +648,52 @@
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+
+/* Payment step */
+
+.paymentMethods {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.paymentMethod {
+  flex: 1;
+  padding: 1rem;
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-card);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: all 0.2s ease;
+}
+
+.paymentMethodActive {
+  border-color: var(--primary-coral);
+  background: rgba(223, 105, 81, 0.08);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.cardNumberField {
+  grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+  .paymentMethods {
+    flex-direction: column;
+  }
+  .cardGrid {
+    grid-template-columns: 1fr;
+  }
+  .cardNumberField {
+    grid-column: span 1;
+  }
+}

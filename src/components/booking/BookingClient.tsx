@@ -1,11 +1,12 @@
 'use client';
 
-/** BookingClient — Phase 5C.
-
+/** BookingClient user interface
+  
 Step 1: flight summary (5A)
 Step 2: passenger details (5B)
-Step 3: seat selection (5C — this phase)
-Step 4: placeholder for payment (5D will replace)
+Step 3: seat selection (5C)
+Step 4: payment (5D — this phase)
+Step 5: minimal confirmation placeholder (5E replaces with real one)
  */
 
 import { useEffect, useState } from 'react';
@@ -16,8 +17,10 @@ import StepIndicator from './StepIndicator';
 import StepSummary from './steps/StepSummary';
 import StepPassengers from './steps/StepPassengers';
 import StepSeats from './steps/StepSeats';
+import StepPayment from './steps/StepPayment';
+import { saveBooking } from '@/lib/storage/bookings';
 import type { Flight } from '@/types/flight';
-import type { Passenger } from '@/types/booking';
+import type { Passenger, PaymentMethod, Booking } from '@/types/booking';
 
 const TAX_RATE = 0.075;
 const SERVICE_FEE = 25;
@@ -54,6 +57,11 @@ export default function BookingClient() {
     Array.from({ length: passengerCount }, emptyPassenger)
   );
   const [seats, setSeats] = useState<string[]>([]);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
+
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!flightId) {
@@ -75,6 +83,44 @@ export default function BookingClient() {
   const subtotal = flight ? flight.price * passengerCount : 0;
   const tax = Math.round(subtotal * TAX_RATE);
   const totalPrice = subtotal + tax + SERVICE_FEE;
+
+  /** Called by StepPayment when the user clicks Pay. */
+  async function handlePayment(method: PaymentMethod) {
+    if (!flight) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    setPaymentMethod(method);
+
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          flightId: flight.id,
+          date,
+          passengers,
+          seats,
+          paymentMethod: method,
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setSubmitError(data.message || 'Booking failed');
+        return;
+      }
+
+      // Persist locally so /dashboard can read it in Phase 5E
+      saveBooking(data.booking);
+      setBooking(data.booking);
+      setStep(5);
+    } catch {
+      setSubmitError('Network error. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -153,32 +199,44 @@ export default function BookingClient() {
             )}
 
             {step === 4 && (
+              <StepPayment
+                totalPrice={totalPrice}
+                initialMethod={paymentMethod}
+                onSubmit={handlePayment}
+                onBack={() => setStep(3)}
+                submitting={submitting}
+                error={submitError}
+              />
+            )}
+
+            {step === 5 && booking && (
               <div className={styles.placeholder}>
-                <h2>Payment step coming next</h2>
-                <p>
-                  Seats saved: <strong>{seats.join(', ')}</strong>
-                </p>
-                <p>
-                  Passengers:{' '}
-                  <strong>
-                    {passengers.map((p) => p.firstName).join(', ') || '(none)'}
-                  </strong>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
+                <h2
                   style={{
-                    marginTop: '1.2rem',
-                    padding: '0.7rem 1.4rem',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: '10px',
-                    background: 'transparent',
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
+                    fontFamily: 'var(--font-serif)',
+                    marginBottom: '0.5rem',
                   }}
                 >
-                  ← Back to seats
-                </button>
+                  🎉 Booking confirmed
+                </h2>
+                <p style={{ marginBottom: '1rem' }}>
+                  Your reference is{' '}
+                  <strong
+                    style={{
+                      color: 'var(--primary-coral)',
+                      fontSize: '1.3rem',
+                    }}
+                  >
+                    {booking.reference}
+                  </strong>
+                </p>
+                <p style={{ marginBottom: '1.5rem' }}>
+                  Total paid:{' '}
+                  <strong>${booking.totalPrice.toLocaleString()}</strong>
+                </p>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  Full confirmation page + dashboard coming in Phase 5E.
+                </p>
               </div>
             )}
           </motion.div>
