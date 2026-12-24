@@ -1,18 +1,14 @@
 /** localStorage persistence for bookings.
 
-Reads/writes the array of Booking objects to browser localStorage
-so /dashboard can display them. Guarded against SSR (`typeof window`),
-JSON corruption, and quota errors.
-
-This is a demo pattern. In production, bookings would live in a
-real database and the dashboard would fetch from an API endpoint.
+adds `clearUserBookings(email)` so the dashboard's
+"Clear all" only wipes the CURRENT user's bookings — not
+everyone's on a shared browser.
  */
 
 import type { Booking } from '@/types/booking';
 
 const STORAGE_KEY = 'jadoo_bookings_v1';
 
-/** Safely get localStorage. Returns null during SSR or private mode. */
 function safeStorage(): Storage | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -22,7 +18,6 @@ function safeStorage(): Storage | null {
   }
 }
 
-/** Read all bookings. Returns [] if none exist or JSON is corrupt. */
 export function getBookings(): Booking[] {
   const storage = safeStorage();
   if (!storage) return [];
@@ -36,21 +31,40 @@ export function getBookings(): Booking[] {
   }
 }
 
-/** Prepend a new booking (newest first). Silently fails on quota errors. */
 export function saveBooking(booking: Booking): void {
   const storage = safeStorage();
   if (!storage) return;
   try {
     const existing = getBookings();
-    existing.unshift(booking);
+    existing.unshift(booking); // newest first
     storage.setItem(STORAGE_KEY, JSON.stringify(existing));
   } catch {
     // Quota exceeded or private mode — no-op
   }
 }
 
-/** Wipe all bookings. Used by dashboard "Clear all" button. */
+/** Wipe ALL bookings (used only for a hard reset). */
 export function clearBookings(): void {
   const storage = safeStorage();
   if (storage) storage.removeItem(STORAGE_KEY);
+}
+
+/**
+Wipe ONLY one user's bookings. Other users' entries stay.
+This is what the dashboard's "Clear all" calls.
+ */
+export function clearUserBookings(email: string): void {
+  const storage = safeStorage();
+  if (!storage) return;
+  try {
+    const all = getBookings();
+    const remaining = all.filter((b) => b.userEmail !== email);
+    if (remaining.length === 0) {
+      storage.removeItem(STORAGE_KEY);
+    } else {
+      storage.setItem(STORAGE_KEY, JSON.stringify(remaining));
+    }
+  } catch {
+    // no-op
+  }
 }
