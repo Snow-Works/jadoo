@@ -21,16 +21,20 @@ export default function FlightsClient() {
 
   const from = searchParams.get('from')?.toUpperCase() || 'LOS';
   const to = searchParams.get('to')?.toUpperCase() || 'LHR';
-  const date =
-    searchParams.get('date') ||
-    new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const defaultDate = useMemo(
+    // eslint-disable-next-line react-hooks/purity
+    () => new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+    []
+  );
+  const date = searchParams.get('date') || defaultDate;
   const passengers = Number(searchParams.get('passengers') || 1);
   const cabin = (searchParams.get('cabin') as CabinClass) || 'economy';
 
-  // Local form state — synced from URL whenever the URL changes (incl. back button)
+  // Local form state — synced from URL whenever the URL changes
   const [form, setForm] = useState({ from, to, date, passengers, cabin });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setForm({ from, to, date, passengers, cabin });
   }, [from, to, date, passengers, cabin]);
 
@@ -41,7 +45,9 @@ export default function FlightsClient() {
   // Fetch from our Next.js backend whenever the URL params change
   useEffect(() => {
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setError('');
 
     const params = new URLSearchParams({ from, to, cabin });
@@ -73,6 +79,7 @@ export default function FlightsClient() {
 
   // Reset filters when the route or cabin changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMaxPrice(null);
     setStops('any');
     setSelectedAirlines([]);
@@ -121,7 +128,6 @@ export default function FlightsClient() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    // URL is the source of truth — the effect above re-fetches when params change
     const params = new URLSearchParams({
       from: form.from,
       to: form.to,
@@ -303,8 +309,6 @@ export default function FlightsClient() {
             )}
 
             {!loading && !error && filtered.length > 0 && (
-              /* AnimatePresence + `layout` = Framer Motion animates the reflow
-                                             smoothly when filters add/remove cards from the list. */
               <AnimatePresence mode="popLayout">
                 {filtered.map((flight, i) => (
                   <motion.div

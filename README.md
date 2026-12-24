@@ -82,6 +82,9 @@ Open [http://localhost:3000](http://localhost:3000).
 ```text
 Email:    test@jadoo.com
 Password: password123
+
+Email:    test@jadoo.com
+Password: password123
 ```
 
 Or sign up for a new account (stored in localStorage — see "Auth model" below).

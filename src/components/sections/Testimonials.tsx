@@ -54,9 +54,9 @@ export default function Testimonials() {
             </motion.div>
 
             <p className={styles.quote}>
-              "On the windows of international and national travels, I have
-              tested and proven severally that Jadoo is the best when it comes
-              to solving your travel problems."
+              &ldquo;On the windows of international and national travels, I
+              have tested and proven severally that Jadoo is the best when it
+              comes to solving your travel problems.&rdquo;
             </p>
             <h4 className={styles.author}>Micheal Samuel</h4>
             <p className={styles.location}>Akwaibom, Nigeria.</p>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -20,22 +20,26 @@ interface User {
 }
 
 export default function Navbar() {
-  const [mounted, setMounted] = useState(false);
+  // Client-only "mounted" flag — no effect needed
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
 
-  useEffect(() => setMounted(true), []);
-
   // Close drawer on route change
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMenuOpen(false);
   }, [pathname]);
 
-  // Check auth state on every page navigation.
-  // /api/auth/me returns 200 with user or 401 — we treat 401 as logged out.
+  // Check auth state on every page navigation
   useEffect(() => {
     fetch('/api/auth/me', { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
