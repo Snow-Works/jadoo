@@ -1,4 +1,4 @@
-# Jadoo — Online Travel Booking
+# Jadoo — Online Travel Booking [https://jadooonlioneflightbooking.vercel.app]
 
 A modern travel booking web app, i rebuilt from a vanilla HTML/CSS/JS project into a full-stack Next.js application.
 
@@ -75,7 +75,7 @@ AUTH_SECRET=<your-64-char-hex-string>
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [https://jadooonlioneflightbooking.vercel.app]
 
 ### Demo credentials
 
@@ -184,7 +184,7 @@ The interesting engineering is on the server side, and it's all production-patte
 ### Vercel (recommended)
 
 1. Push this repo to GitHub
-2. Import at [vercel.com/new](https://vercel.com/new)
+2. Import at [vercel.com/new](https://jadooonlioneflightbooking.vercel.app)
 3. Add environment variable `AUTH_SECRET` (same value from `.env.local`, or generate a new one for production)
 4. Deploy
 
